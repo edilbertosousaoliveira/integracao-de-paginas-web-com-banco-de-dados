@@ -1,45 +1,94 @@
 import { Injectable } from '@angular/core';
 import { Livro } from './livro';
 
+const baseURL = "http://localhost:3030/livros";
+
+interface LivroMongo {
+  _id: string | null;
+  codEditora: number;
+  titulo: string;
+  resumo: string;
+  autores: string[];
+}
+
 @Injectable({
   providedIn: 'root',
 })
 export class ControleLivrosService {
-  private livros: Array<Livro>;
 
-  constructor(){
-    this.livros = [
-      {codigo: 1,
-       codEditora: 1,
-       titulo: "Código Limpo: Habilidades Práticas do Agile Software",
-       resumo: "O livro ensina os princípios e práticas de escrita de código limpo, legível e manutenível.",
-       autores: ["Robert C. Martin"]
-      },
-      {codigo: 2,
-       codEditora: 2,
-       titulo: "O Programador Pragmático: De Aprendiz a Mestre",
-       resumo: "Uma coletânea de conselhos práticos para a carreira de desenvolvimento, abrangendo desde a depuração técnica até a gestão de carreira e postura profissional.",
-       autores: ["Andrew Hunt", "David Thomas"]
-      },
-      {codigo: 3,
-       codEditora: 3,
-       titulo: "Padrões de Projetos: Soluções Reutilizáveis de Software Orientados a Objetos",
-       resumo: "Este clássico catalogou soluções reutilizáveis para problemas recorrentes no design de software orientado a objetos.",
-       autores: ["Erich Gamma", "Richard Helm", "Ralph Johnson", "John Vlissides"]
+  private livroToLivroMongo(livro: Livro): LivroMongo {
+    const { codigo, codEditora, titulo, resumo, autores } = livro;
+    return {
+      _id: codigo || null,
+      codEditora: codEditora,
+      titulo: titulo,
+      resumo: resumo,
+      autores: autores
+    };
+  }
+
+  private livroMongoToLivro(livroMongo: LivroMongo): Livro {
+    const { _id, codEditora, titulo, resumo, autores } = livroMongo;
+
+    const livro = new Livro();
+    livro.codigo = _id || "";
+    livro.codEditora = codEditora;
+    livro.titulo = titulo;
+    livro.resumo = resumo;
+    livro.autores = autores;
+
+    return livro;
+  }
+
+  async obterLivros(): Promise<Livro[]> {
+    try {
+      const response = await fetch(baseURL, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error(`Erro ao recuperar os livros: ${response.status} - ${response.statusText}`);
       }
-    ];
+
+      const livrosMongo = await response.json() as LivroMongo[];
+      return livrosMongo.map(livroMongo => this.livroMongoToLivro(livroMongo));
+    } catch (error) {
+      console.error("Erro ao recuperar os livros:", error);
+      throw error;
+    }
   }
 
-  obterLivros = (): Array<Livro> => this.livros;
-  
-  incluir(livro: Livro): void{
-    livro.codigo = this.livros.length > 0 ? Math.max(...this.livros.map(livro => livro.codigo)) + 1 : 1;
-    this.livros.push(livro);
+  async excluir(codigo: string): Promise<boolean> {
+    try {
+      const response = await fetch(`${baseURL}/${codigo}`, {
+        method: 'DELETE',
+      });
+
+      return response.ok;
+    } catch (error) {
+      console.error(`Erro ao excluir o livro${codigo}:`, error);
+      return false;
+    }
   }
 
-  excluir(codigo: number): void{
-    const indexLivro = this.livros.findIndex(livro => livro.codigo == codigo);
-    if (indexLivro != -1)
-      this.livros.splice(indexLivro, 1);
+  async incluir(livro: Livro): Promise<boolean> {
+    try {
+      const response = await fetch(baseURL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(this.livroToLivroMongo(livro)),
+      });
+
+      return response.ok;
+    } catch (error) {
+      console.error("Erro ao cadastrar o livro:", error);
+      return false;
+    }
   }
+
 }

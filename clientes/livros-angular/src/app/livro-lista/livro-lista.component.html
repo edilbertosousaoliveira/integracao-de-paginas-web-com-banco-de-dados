@@ -10,7 +10,8 @@
       </tr>
     </thead>
     <tbody>
-      <tr *ngFor="let livro of livros">
+      @for (livro of livros; track livro.codigo) {
+      <tr>
         <td>
           {{ livro.titulo }}<br>
           <button (click)="excluir(livro.codigo)" class="btn btn-danger">Excluir</button>
@@ -18,11 +19,14 @@
         <td>{{ livro.resumo }}</td>
         <td>{{ obterNome(livro.codEditora) }}</td>
         <td>
-          <ul *ngFor="let autor of livro.autores">
+          @for (autor of livro.autores; track $index) {
+          <ul>
             <li>{{ autor }}</li>
           </ul>
+          }
         </td>
       </tr>
+      }
     </tbody>
   </table>
 </main>

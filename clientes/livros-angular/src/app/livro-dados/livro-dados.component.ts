@@ -22,7 +22,7 @@ export class LivroDadosComponent implements OnInit {
   editoras: Array<Editora> = [];
 
   constructor(servEditora: ControleEditoraService,
-    servLivros: ControleLivrosService, router: Router){
+    servLivros: ControleLivrosService, router: Router) {
 
     this.livro = new Livro();
     this.servEditora = servEditora;
@@ -30,7 +30,7 @@ export class LivroDadosComponent implements OnInit {
     this.router = router;
   }
 
-  ngOnInit(){
+  ngOnInit() {
     this.editoras = this.servEditora.getEditoras();
   }
 
@@ -39,11 +39,11 @@ export class LivroDadosComponent implements OnInit {
     for (const autor of autores) {
       this.livro.autores.push(autor);
     }
-    this.servLivros.incluir(this.livro);
-    this.router.navigateByUrl("/lista");
+
+    this.servLivros.incluir(this.livro).then(() => this.router.navigateByUrl("/lista"));
   }
 
-  cancelar = (): void =>{
+  cancelar = (): void => {
     this.livro = new Livro();
     this.autoresForm = "";
   }

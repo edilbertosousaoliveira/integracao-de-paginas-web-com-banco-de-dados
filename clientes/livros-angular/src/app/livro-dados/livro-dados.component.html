@@ -1,0 +1,33 @@
+<main class="container-sm">
+  <h1>Dados do Livro</h1>
+  <form class="col-sm-6" ngNativeValidate (submit)="incluir()">
+    <div class="mb-3">
+      <label for="titulo" class="form-label">Título</label>
+      <input type="text" name="titulo" required class="form-control" [(ngModel)]="livro.titulo">
+    </div>
+
+    <div class="mb-3">
+      <label for="resumo" class="form-label">Resumo</label>
+      <textarea name="resumo" rows="3" class="form-control" [(ngModel)]="livro.resumo"></textarea>
+    </div>
+
+    <div class="mb-3">
+      <label for="editora" class="form-label">Editora</label>
+      <select name="editora" required class="form-select" [(ngModel)]="livro.codEditora">
+        <option *ngFor="let editora of editoras" [ngValue]="editora.codEditora">
+          {{ editora.nome }}
+        </option>
+      </select>
+    </div>
+
+    <div class="mb-3">
+      <label for="autores" class="form-label">Autores (1 por linha)</label>
+      <textarea name="autores" rows="3" class="form-control" [(ngModel)]="autoresForm"></textarea>
+    </div>
+
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-primary">Salvar Dados</button>
+      <button type="button" (click)="cancelar()" class="btn btn-danger">Cancelar</button>
+    </div>
+  </form>
+</main>

@@ -1,0 +1,28 @@
+<main class="container-fluid">
+  <h1>Catálogo de Livros</h1>
+  <table class="table table-striped">
+    <thead class="table-dark">
+      <tr>
+        <th>Título</th>
+        <th>Resumo</th>
+        <th>Editora</th>
+        <th>Autores</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let livro of livros">
+        <td>
+          {{ livro.titulo }}<br>
+          <button (click)="excluir(livro.codigo)" class="btn btn-danger">Excluir</button>
+        </td>
+        <td>{{ livro.resumo }}</td>
+        <td>{{ obterNome(livro.codEditora) }}</td>
+        <td>
+          <ul *ngFor="let autor of livro.autores">
+            <li>{{ autor }}</li>
+          </ul>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</main>
